@@ -634,7 +634,6 @@ def list_media_titles(
 def list_providers_and_aliases(bucket_name: str, prefix: str = "") -> list[str]:
     """Lists providers and their alias directories from an S3 bucket.
 
-    # TODO add possibility to give a filter??
     Traverses the given S3 bucket to identify provider directories and their associated alias
     subdirectories, under an optional prefix. Returns a dictionary mapping each provider
     to a sorted list of aliases.

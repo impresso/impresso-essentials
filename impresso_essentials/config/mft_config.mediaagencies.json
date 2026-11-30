@@ -1,0 +1,22 @@
+{
+  "data_stage": "mediaagencies",
+  "output_bucket": "s3://141-processed-data-staging/mediaagencies/mediaagencies-ner-mmbert-impresso-mediaagencies-ner_v2-1-0_v1-1-0",
+  "input_bucket": "122-rebuilt-final",
+  "git_repository": "FILL ME",
+  "providers": [],
+  "media_aliases": [],
+  "alias_blacklist": [],
+  "temp_directory": "FILL ME",
+  "previous_mft_s3_path": "",
+  "is_patch": false,
+  "patched_fields": [],
+  "push_to_git": false,
+  "relative_git_path": "",
+  "only_counting": false,
+  "model_id": "impresso-project/mmbert-impresso-mediaagencies-ner@v2.1.0",
+  "run_id": "mediaagencies-ner-mmbert-impresso-mediaagencies-ner_v2-1-0_v1-1-0",
+  "file_extensions": "jsonl.bz2",
+  "notes": "Media agency NER/NEL with mmBERT model impresso-project/mmbert-impresso-mediaagencies-ner v2.1.0. See https://github.com/impresso/impresso-mediaagencies-workbench for details.",
+  "compute_altogether": false,
+  "check_s3_archives": false
+}

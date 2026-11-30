@@ -1,4 +1,5 @@
 # impresso-essentials
+
 [![Documentation Status](https://readthedocs.org/projects/impresso-essentials/badge/?version=latest)](https://impresso-essentials.readthedocs.io/en/latest/?badge=latest)
 [![PyPI version](https://badge.fury.io/py/impresso-essentials.svg)](https://badge.fury.io/py/impresso-essentials)
 ![PyPI - License](https://img.shields.io/pypi/l/impresso-essentials)
@@ -23,9 +24,10 @@ or
 pip install --upgrade impresso-essentials
 ```
 
-### To Clone the repository:
+### To Clone the repository
 
 The `--recursive` option needs to be used when cloning the repository so that the [impresso-schemas](https://github.com/impresso/impresso-schemas) submodule is also cloned at the same time.
+
 ```bash
 # with SSH
 git clone --recursive git@github.com:impresso/impresso-essentials.git 
@@ -49,7 +51,7 @@ Impresso's data processing pipeline is organised in three main data "meta-stages
 1. **[Data Preparation]**: Conversion of the original media collections to unified base formats which will serve as input to the various data enrichment tasks and processes. Produces **prepared data**.
     - Includes the data stages: _canonical_, _langid-ocrqa_, _canonical-consolidated_, _rebuilt_, and _passim_ (rebuilt format adapted to the passim algorithm).
 2. **[Data Enrichment]**: All processes and tasks performing **text and media mining** on the prepared data, through which media collections are enriched with various annotations at different levels, and turned into vector representations.
-    - Includes the data stages: _lingproc_, _entities_, _newsagencies_, _text-reuse_, _topics_, _classif-images_, and all relative to embeddings - _emb-docs_, _emb-entities_, _emb-images_, (as well as _langident_ and _ocrqa_ also but now merged into a preparation step).
+    - Includes the data stages: _lingproc_, _entities_, _newsagencies_, _mediaagencies_, _text-reuse_, _topics_, _classif-images_, and all relative to embeddings - _emb-docs_, _emb-entities_, _emb-images_, (as well as _langident_ and _ocrqa_ also but now merged into a preparation step).
 3. **[Data Indexation]**: All processes of **data ingestion** of the prepared and enriched data into the backend servers: Solr and MySQL.
     - Includes the data stages: _solr-text-ingestion_, _mysql-ingestion_.
 4. **[Data Releases]**: Packages of **Impresso released data**, composed of the datasets of all previously mentioned data stages, along with their corresponding versioned manifests, to be cited on the interface.
@@ -92,6 +94,7 @@ python -m impresso_essentials.versioning.compute_manifest --config-file=<cf> --l
 ```
 
 Finally, one can prefer to **directly incorporate this computation within their code**. That can be done by calling the `create_manifest` function, performing the main logic in the following way:
+
 ```python
 from impresso_essentials.versioning.compute_manifest import create_manifest
 
@@ -104,6 +107,7 @@ dask_client = Client(n_workers=nworkers, threads_per_worker=1)
 
 create_manifest(config_dict, dask_client)
 ```
+
 - The `config_dict` is a dict with the same contents as the `config_file`, described [here](https://github.com/impresso/impresso-essentials/blob/main/impresso_essentials/config/manifest.config.example.md).
 - Providing `dask_client` is optional, and the user can choose whether to include it or not.
 - However, when generating the manifest in this way, the user should add `if __name__ == "__main__":` in the script calling `create_manifest`.
@@ -216,37 +220,52 @@ Based on the information that was updated, the version increment varies:
 
 ---
 ---
+
 ## BBOX visualizer JSON extractor
-### Motivation 
+
+### Motivation
+
 The impresso corpus is very large, and aggregates data from a wide variety of data providers, each in their own unique format, with varying quality.
 
 This data is first converted to a unified data format - specific to impresso - the canonical format.
-When converting the original OCR (sometimes including OLR) data into this canonical format, many errors and mistakes can arise, due to the low quality of the OCR/OLR, complexity of the logical structure or code bugs. 
+When converting the original OCR (sometimes including OLR) data into this canonical format, many errors and mistakes can arise, due to the low quality of the OCR/OLR, complexity of the logical structure or code bugs.
 
 It is not straightfoward to visualize the extracted structure of content-items and issues (and their bounding boxes) before the very end of the data processing pipeline, when it’s ingested into the interface.
-As a result, many issues (like misplaced coordinates, faulty content-items or else) are only uncovered at the very end of the process, once the data is already public. 
+As a result, many issues (like misplaced coordinates, faulty content-items or else) are only uncovered at the very end of the process, once the data is already public.
 
 The motivation for this tool is thus to:
-  - visualize better the canonical and rebuilt data when it’s generated and at various steps of the pipeline
-  - enable easier debugging, and identification/correction of potential issues and bugs in the code.
-  - allow for quick checks of content-items against the facsimile at later stages of the pipeline, helping in all development phases.
+
+- visualize better the canonical and rebuilt data when it’s generated and at various steps of the pipeline
+- enable easier debugging, and identification/correction of potential issues and bugs in the code.
+- allow for quick checks of content-items against the facsimile at later stages of the pipeline, helping in all development phases.
+
 ---
+
 ### Usage
+
 The functions built are found in `impresso_essentials/bbox_visualizer/`. We focus on extracting from element (issue, page, content item) id, the corresponding JSON formatted to be seen by a JSON visualizer. The schema for the format outputed can found in `impresso-schema/json/visualizer/bbox_visualizer_schema.json`.
 You can either call `build_bbox_json()` in a notebook by importing it with
+
 ```python
 from impresso_essentials.bbox_visualizer.json_builder import build_bbox_json
 ```
-or call it as a **CLI** with 
+
+or call it as a **CLI** with
+
 ```bash
 python json_builder.py <element_ID> --level <level of bboxes> --output <output_path.json> --verbose --log-file <path/to/log_file>
 ```
+
 #### Arguments
-  - `element_id` **(positional)** : ID of the element you want to extract the JSON from
-  - `level` : level of the bounding boxes you want to visualize, it can be from `{regions,paragraphs,lines,tokens}`
-  - `output` : path where the correspondin JSON with the bounding boxes will be outputed. 
+
+- `element_id` **(positional)** : ID of the element you want to extract the JSON from
+- `level` : level of the bounding boxes you want to visualize, it can be from `{regions,paragraphs,lines,tokens}`
+- `output` : path where the correspondin JSON with the bounding boxes will be outputed.
+
 ---
+
 ### Testing
+
 You can make some tests in `notebooks/json_bbox_extractor.ipynb`.
 
 ### Visualizing BBoxes
@@ -255,6 +274,7 @@ Once you have extracted your JSON, you can visualize the bounding boxes from the
 
 Once you have launched the web app, you can copy-paste your JSON file in the left text box and visualize on the right your elements with bounding boxes overlayed.
 ![](impresso_essentials/bbox_visualizer/images/viewer.png)
+
 ## About Impresso
 
 ### Impresso project
