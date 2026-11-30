@@ -660,7 +660,7 @@ def compute_stats_in_entities_bag(
         return {
             mention["wkdata_qid"]
             for mention in ci.get("nes" if not title else "tnes", [])
-            if "wkdata_qid" in mention and mention["wkdata_qid"] is not None
+            if "wkdata_qid" in mention and mention["wkdata_qid"] not in ["NIL", None]
         }
 
     def _update_entities_stats(
