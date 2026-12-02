@@ -20,7 +20,7 @@ def test_get_storage_options():
 
 
 get_or_create_bucket_testdata = [
-    ("11-canonical-staging", False),
+    ("111-canonical-staging", False),
     ("test-bucket-canonical-sandbox", True),
 ]
 
@@ -332,10 +332,11 @@ read_s3_issues_testdata = [
         "DLE",
         "1910",
         IssueDir(
+            provider="SNL",
             alias="DLE",
             date=date(1910, 1, 1),
             edition="a",
-            path="s3://11-canonical-staging/DLE/issues/DLE-1910-issues.jsonl.bz2",
+            path="s3://111-canonical-staging/SNL/DLE/issues/DLE-1910-issues.jsonl.bz2",
         ),
     ),
     (

@@ -62,6 +62,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.LANGIDENT"><code class="docutils literal notranslate"><span class="pre">DataStage.LANGIDENT</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.LANGIDENT_OCRQA"><code class="docutils literal notranslate"><span class="pre">DataStage.LANGIDENT_OCRQA</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.LINGPROC"><code class="docutils literal notranslate"><span class="pre">DataStage.LINGPROC</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.MEDIA_AGENCIES"><code class="docutils literal notranslate"><span class="pre">DataStage.MEDIA_AGENCIES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.MYSQL_CIS"><code class="docutils literal notranslate"><span class="pre">DataStage.MYSQL_CIS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.NEWS_AGENCIES"><code class="docutils literal notranslate"><span class="pre">DataStage.NEWS_AGENCIES</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#impresso_essentials.utils.DataStage.OCRQA"><code class="docutils literal notranslate"><span class="pre">DataStage.OCRQA</span></code></a></li>
@@ -105,6 +106,8 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.bytes_to"><code class="docutils literal notranslate"><span class="pre">bytes_to()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.chunk"><code class="docutils literal notranslate"><span class="pre">chunk()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.compose_batches"><code class="docutils literal notranslate"><span class="pre">compose_batches()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.compose_batches_per_title"><code class="docutils literal notranslate"><span class="pre">compose_batches_per_title()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.disable_interrupts"><code class="docutils literal notranslate"><span class="pre">disable_interrupts()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.get_list_intersection"><code class="docutils literal notranslate"><span class="pre">get_list_intersection()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#impresso_essentials.utils.get_pkg_resource"><code class="docutils literal notranslate"><span class="pre">get_pkg_resource()</span></code></a></li>
@@ -234,6 +237,11 @@ each generated manifest accordingly.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="impresso_essentials.utils.DataStage.LINGPROC">
 <span class="sig-name descname"><span class="pre">LINGPROC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'lingproc'</span></em><a class="headerlink" href="#impresso_essentials.utils.DataStage.LINGPROC" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="impresso_essentials.utils.DataStage.MEDIA_AGENCIES">
+<span class="sig-name descname"><span class="pre">MEDIA_AGENCIES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'mediaagencies'</span></em><a class="headerlink" href="#impresso_essentials.utils.DataStage.MEDIA_AGENCIES" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -512,6 +520,18 @@ each generated manifest accordingly.</p>
 <dd class="field-even"><p><em>Generator</em> – Each chunk of the list.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="impresso_essentials.utils.compose_batches">
+<span class="sig-prename descclassname"><span class="pre">impresso_essentials.utils.</span></span><span class="sig-name descname"><span class="pre">compose_batches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keys_sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">criteria</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'size'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'count'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'size'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#impresso_essentials.utils.compose_batches" title="Link to this definition"></a></dt>
+<dd><p>Group keys into batches bounded by cumulative size (MB) or by number of keys. …</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="impresso_essentials.utils.compose_batches_per_title">
+<span class="sig-prename descclassname"><span class="pre">impresso_essentials.utils.</span></span><span class="sig-name descname"><span class="pre">compose_batches_per_title</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title_keys_sizes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">criteria</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'size'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">titles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#impresso_essentials.utils.compose_batches_per_title" title="Link to this definition"></a></dt>
+<dd><p>Apply <cite>compose_batches</cite> to each media title (or only to <cite>titles</cite>).</p>
 </dd></dl>
 
 <dl class="py function">
