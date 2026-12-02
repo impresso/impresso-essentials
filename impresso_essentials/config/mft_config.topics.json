@@ -1,7 +1,7 @@
 {
   "data_stage": "topics",
   "output_bucket": "141-processed-data-staging/topics/topics-tm-mallet_infer_seed42_v3.0.0-multilingual_v3-0-0/",
-  "input_bucket": "122-rebuilt-final/",
+  "input_bucket": "142-processed-data-final/lingproc/lingproc-pos-spacy_v3.6.0-multilingual_v1-0-3/",
   "git_repository": "/home/piconti/impresso-essentials",
   "providers": ["BNF"],
   "media_aliases": ["RPR"],
