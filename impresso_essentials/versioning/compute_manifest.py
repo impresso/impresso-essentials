@@ -408,6 +408,8 @@ def compute_stats_for_stage(
             return aggregators.compute_stats_in_solr_text_ing_bag(
                 files_bag, client=client, title=title
             )
+        case DataStage.TEXTQALM:
+            return aggregators.compute_stats_in_textqalm_bag(files_bag, client=client, title=title)
         case DataStage.OCRQA:
             return aggregators.compute_stats_in_ocrqa_bag(files_bag, client=client, title=title)
     raise NotImplementedError(
@@ -557,7 +559,7 @@ def add_stats_to_mft(
 
 def process_by_title(
     manifest: DataManifest,
-    s3_files: dict[str, list[str]],
+    s3_files: dict[str, dict[str, list[str]]],
     stage: DataStage,
     client: Client | None,
     as_df: bool = False,
@@ -635,7 +637,7 @@ def process_by_title(
 
 def process_altogether(
     manifest: DataManifest,
-    s3_files: dict[str, list[str]],
+    s3_files: dict[str, dict[str, list[str]]],
     stage: DataStage,
     client: Client | None,
 ) -> DataManifest:
@@ -656,7 +658,7 @@ def process_altogether(
     logger.info(msg)
     print(msg)
 
-    s3_fpaths = [j for part_j in s3_files.values() for j in part_j]
+    s3_fpaths = [path for aliases in s3_files.values() for paths in aliases.values() for path in paths]
     logger.debug("The list of files selected is: %s", s3_fpaths)
     # load the selected files in dask bags
     if stage == DataStage.LINGPROC:
@@ -686,12 +688,12 @@ def process_altogether(
             )
             logger.info(msg)
 
-            # filter to only keep the tr_passages for this title
+            item_id_key = "id" if stage == DataStage.TEXTQALM else "ci_id"
             if stage == DataStage.LINGPROC:
                 filtered = processed_files.filter(lambda x: x.startswith(f"{alias}-")).persist()
             else:
                 filtered = processed_files.filter(
-                    lambda x: x["ci_id"].startswith(f"{alias}-")  # in x["ci_id"]
+                    lambda x: x[item_id_key].startswith(f"{alias}-")
                 ).persist()
             logger.info("%s - Computing the statistics on the filtered files...", alias)
 
