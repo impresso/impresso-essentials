@@ -92,7 +92,10 @@ class DataStatistics(ABC):
             dict[str, int | dict[str, int]]: A dict with all defined keys, and values
                 initialized to 0 (or to empty frequency dicts).
         """
-        return {k: 0 if "fd" not in k else {} for k in self.count_keys}
+        counts = {k: 0 if "fd" not in k else {} for k in self.count_keys}
+        if "avg_qa_score" in counts:
+            counts["avg_qa_score"] = None
+        return counts
 
     def add_counts(
         self, new_counts: dict[str, Union[int, dict[str, int]]], replace: bool = False
@@ -114,7 +117,16 @@ class DataStatistics(ABC):
                 )
                 self.counts = new_counts
             else:
+                if self.stage == DataStage.TEXTQALM and "avg_qa_score" in new_counts:
+                    old_n = self.counts.get("scored_items", 0)
+                    new_n = new_counts.get("scored_items", 0)
+                    total = (self.counts.get("avg_qa_score") or 0) * old_n
+                    total += (new_counts["avg_qa_score"] or 0) * new_n
+                    self.counts["avg_qa_score"] = total / (old_n + new_n) if old_n + new_n else None
+
                 for k, v in new_counts.items():
+                    if k == "avg_qa_score":
+                        continue
                     if k.endswith("_fd"):
                         # some fields can be frequency dicts
                         for v_k, v_f in v.items():
@@ -222,6 +234,9 @@ class MediaStatistics(DataStatistics):
         "text_reuse_clusters",
         "text_reuse_passages",
         "avg_ocrqa",
+        "avg_qa_score",
+        "scored_items",
+        "skipped_items",
         "img_level0_class_fd",
         "img_level1_class_fd",
         "img_level2_class_fd",
@@ -256,6 +271,7 @@ class MediaStatistics(DataStatistics):
         DataStage.EMB_DOCS: [],  # no additional keys
         DataStage.SOLR_TEXT: ["ft_tokens"],
         DataStage.LINGPROC: [],  # no additional keys
+        DataStage.TEXTQALM: ["avg_qa_score", "scored_items", "skipped_items"],
         DataStage.OCRQA: ["avg_ocrqa"],
         DataStage.CLASSIF_IMAGES: [
             "images",
@@ -336,6 +352,7 @@ class MediaStatistics(DataStatistics):
         if not all(
             (v is not None and v >= 0) if "fd" not in k else all(fv > 0 for fv in v.values())
             for k, v in new_counts.items()
+            if not (k == "avg_qa_score" and v is None and not new_counts.get("scored_items"))
         ):
             # some avg_ocrqa counts can be nan.
             if "avg_ocrqa" in new_counts.keys() and (
@@ -378,7 +395,10 @@ class MediaStatistics(DataStatistics):
             stats_dict["media_stats"] = {
                 k: (v if "_fd" not in k else {v_k: v_f for v_k, v_f in v.items() if v_f > 0})
                 for k, v in self.counts.items()
-                if "_fd" in k or (k == "avg_ocrqa" and v is None) or v > 0
+                if k in {"avg_qa_score", "scored_items", "skipped_items"}
+                or "_fd" in k
+                or (k == "avg_ocrqa" and v is None)
+                or v > 0
             }
 
         return stats_dict

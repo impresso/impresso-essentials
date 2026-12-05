@@ -1294,58 +1294,69 @@ def compute_stats_in_ocrqa_bag(
         list[dict[str, Union[int, str]]]: List of counts that match OCRQA output
         DataStatistics keys.
     """
-    # when called in the rebuilt, all the rebuilt articles in the bag
-    # are from the same newspaper and year
+    return _quality_stats(s3_ocrqas, client, title, "ci_id", "ocrqa", "avg_ocrqa")
+
+
+def compute_stats_in_textqalm_bag(records: Bag, client=None, title=None):
+    """Aggregate calibrated item scores and coverage for each radio source-year."""
+    return _quality_stats(
+        records, client, title, "id", "qa_score", "avg_qa_score", include_coverage=True
+    )
+
+
+def _quality_stats(records, client, title, id_key, score_key, mean_key, include_coverage=False):
+    def format_mean(total, count):
+        mean = total / count
+        return mean if include_coverage else round(mean, 3)
+
     print(f"{title} - Fetched all files, gathering desired information.")
     logger.info("%s - Fetched all files, gathering desired information.", title)
 
-    def _new_ocrqa_stats(alias: str, year: str) -> dict[str, Any]:
+    def _new_stats(alias: str, year: str) -> dict[str, Any]:
         return {
             "media_alias": alias,
             "year": year,
             "issues": set(),
             "content_items_out": 0,
-            "avg_ocrqa_sum": 0.0,
-            "avg_ocrqa_count": 0,
+            "score_sum": 0.0,
+            "scored": 0,
         }
 
-    def _update_ocrqa_stats(
+    def _update_stats(
         acc: dict[tuple[str, str], dict[str, Any]], ci: dict[str, Any]
     ) -> dict[tuple[str, str], dict[str, Any]]:
-        ci_id = ci["ci_id"]
-        alias, year = ci_id.split("-")[:2]
+        ci_id = ci[id_key]
+        alias, year, *_ = ci_id.rsplit("-", 5)
         key = (alias, year)
-        entry = acc.setdefault(key, _new_ocrqa_stats(alias, year))
+        entry = acc.setdefault(key, _new_stats(alias, year))
 
         entry["issues"].add("-".join(ci_id.split("-")[:-1]))
         entry["content_items_out"] += 1
-        if ci["ocrqa"] is not None:
-            entry["avg_ocrqa_sum"] += float(ci["ocrqa"])
-            entry["avg_ocrqa_count"] += 1
+        if ci[score_key] is not None:
+            entry["score_sum"] += float(ci[score_key])
+            entry["scored"] += 1
         return acc
 
-    def _partition_ocrqa_stats(records):
+    def _partition_stats(records):
         aggregated = {}
         for ci in records:
-            _update_ocrqa_stats(aggregated, ci)
+            _update_stats(aggregated, ci)
         return aggregated
 
-    def _merge_ocrqa_stats(partials):
+    def _merge_stats(partials):
         merged = {}
         for partial in partials:
             for key, values in partial.items():
-                entry = merged.setdefault(
-                    key, _new_ocrqa_stats(values["media_alias"], values["year"])
-                )
+                entry = merged.setdefault(key, _new_stats(values["media_alias"], values["year"]))
                 entry["issues"].update(values["issues"])
                 entry["content_items_out"] += values["content_items_out"]
-                entry["avg_ocrqa_sum"] += values["avg_ocrqa_sum"]
-                entry["avg_ocrqa_count"] += values["avg_ocrqa_count"]
+                entry["score_sum"] += values["score_sum"]
+                entry["scored"] += values["scored"]
         return merged
 
-    aggregated = s3_ocrqas.reduction(
-        perpartition=_partition_ocrqa_stats,
-        aggregate=_merge_ocrqa_stats,
+    aggregated = records.reduction(
+        perpartition=_partition_stats,
+        aggregate=_merge_stats,
         split_every=8,
     )
 
@@ -1364,9 +1375,17 @@ def compute_stats_in_ocrqa_bag(
                 "year": values["year"],
                 "issues": len(values["issues"]),
                 "content_items_out": values["content_items_out"],
-                "avg_ocrqa": (
-                    round(values["avg_ocrqa_sum"] / values["avg_ocrqa_count"], 3)
-                    if values["avg_ocrqa_count"] > 0
+                **(
+                    {
+                        "scored_items": values["scored"],
+                        "skipped_items": values["content_items_out"] - values["scored"],
+                    }
+                    if include_coverage
+                    else {}
+                ),
+                mean_key: (
+                    format_mean(values["score_sum"], values["scored"])
+                    if values["scored"] > 0
                     else None
                 ),
             }

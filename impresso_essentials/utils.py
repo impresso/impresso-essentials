@@ -65,6 +65,7 @@ class DataStage(StrEnum):
     LANGIDENT = "langident"
     LINGPROC = "lingproc"
     OCRQA = "ocrqa"
+    TEXTQALM = "textqalm"
     LANGIDENT_OCRQA = "langid-ocrqa"  # new merged version of lingproc and ocrqa
     TEXT_REUSE = "textreuse"
     TOPICS = "topics"
