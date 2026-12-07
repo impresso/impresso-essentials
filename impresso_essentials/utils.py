@@ -1074,6 +1074,70 @@ PARTNER_TO_MEDIA = {
         "sanfranciscocall",
         "seattlestar",
     ],
+    "KBR": [
+        "algemeennieuws",
+        "amidelordre",
+        "avenir",
+        "avenirluxembourg",
+        "avondecho",
+        "belge",
+        "labelgique",
+        "bienpublic",
+        "brusselerzeitung",
+        "bruxellois",
+        "catholiquedespaysbas",
+        "charivaribe",
+        "courrierpaysbas",
+        "courrierdafrique",
+        "courrierdelescaut",
+        "dedag",
+        "derniereheure",
+        "drapeauvoix",
+        "echodeliege",
+        "echoduparlement",
+        "etoilebelge",
+        "gazetvanmechelen",
+        "independance",
+        "independancebelge",
+        "independanceangl",
+        "journalbruxelles",
+        "journalcharleroi",
+        "journaldenamur",
+        "journaldetournai",
+        "journaldeverviers",
+        "journaldesflandres",
+        "journalduborinage",
+        "journalducentre",
+        "hetlaatsteuur",
+        "lanterne",
+        "librebelgique",
+        "lynx",
+        "malmedyerkreisblatt",
+        "meuse",
+        "nieuwegids",
+        "nieuwsblad",
+        "patriebelge",
+        "patriote",
+        "petitbleuexposition",
+        "petitbleu",
+        "peuple",
+        "peuplewallon",
+        "presse",
+        "rexjette",
+        "rhenanie",
+        "reforme",
+        "regiondecharleroi",
+        "telegraphe",
+        "vaderland",
+        "vaderlandhet",
+        "versavenir",
+        "vingtiemesiecle",
+        "vlaamscheland",
+        "vlaanderenjongdietschland",
+        "vlaemschbelgie",
+        "vlaemschebelgen",
+        "cineradio",
+    ],
 }
 
 PARTNER_TO_COUNTRY = {
@@ -1092,13 +1156,25 @@ PARTNER_TO_COUNTRY = {
     "INA": "FR",
     "SUB": "DE",
     "LOC": "US",
+    "KBR": "BE",
 }
 # flatten the known journals into a sorted list
 ALL_MEDIA = sorted([j for part_j in PARTNER_TO_MEDIA.values() for j in part_j])
 MEDIA_TO_COUNTRY = {
     alias: PARTNER_TO_COUNTRY[p] for p, p_aliases in PARTNER_TO_MEDIA.items() for alias in p_aliases
 }
-PARTNERS_WITHOUT_OLR = ["NZZ", "SWA", "FedGaz", "BCUL", "SWISSINFO", "INA", "SUB", "RTS", "BL"]
+PARTNERS_WITHOUT_OLR = [
+    "NZZ",
+    "SWA",
+    "FedGaz",
+    "BCUL",
+    "SWISSINFO",
+    "INA",
+    "SUB",
+    "RTS",
+    "BL",
+    "KBR",
+]
 
 # values can either be a list of aliases or "all"
 SOURCE_MEDIUMS_TO_PARTNERS_TO_MEDIA = {
@@ -1114,6 +1190,7 @@ SOURCE_MEDIUMS_TO_PARTNERS_TO_MEDIA = {
         "BL": "all",
         "SUB": "all",
         "LOC": "all",
+        "KBR": "all",  # consider setting cineradio as radiomagazine
         # "KB": {# SourceMedium.PT: [], # all KB NP titles should be listed},
     },
     SourceMedium.TPS: {
@@ -1146,6 +1223,7 @@ PARTNERS_TO_SRC_MEDIUM_TO_MEDIA = {
     "INA": {SourceMedium.AO: "all"},
     "SUB": {SourceMedium.PT: "all"},
     "LOC": {SourceMedium.PT: "all"},
+    "KBR": {SourceMedium.PT: "all"},
 }
 PARTNERS_TO_SRC_TYPE_TO_MEDIA = {
     "SNL": {SourceType.NP: "all"},
@@ -1169,6 +1247,7 @@ PARTNERS_TO_SRC_TYPE_TO_MEDIA = {
     "INA": {SourceType.RB: "all"},
     "SUB": {SourceType.NP: "all"},
     "LOC": {SourceType.NP: "all"},
+    "KBR": {SourceType.NP: "all"},
 }
 
 
