@@ -155,6 +155,7 @@ class DataManifest:
             DataStage.MYSQL_CIS,
             DataStage.CLASSIF_IMAGES,
             DataStage.LANGIDENT_OCRQA,
+            DataStage.TEXTQALM,
         ]:
             # datastages that directly follow or use canonical data
             return DataStage.CANONICAL
