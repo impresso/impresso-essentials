@@ -11,7 +11,7 @@ authors = [
 ]
 description = "Python module highly reusable within impresso."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {file = "LICENSE"}
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -20,12 +20,16 @@ classifiers = [
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12"
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13"
 ]
 
 dynamic = ["version","dependencies"]
+
+[project.optional-dependencies]
+test = ["pytest>=9.0.3"]
+docs = ["sphinx-rtd-theme>=2.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/impresso/impresso-essentials"
@@ -49,3 +53,9 @@ impresso_essentials = [
     "schemas/docs/**/*.json",
     "schemas/*",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["s3: tests that use the real S3 service (credentials + network); run with `pytest -m s3`"]
+# skip the live S3 tests by default
+addopts = "-m 'not s3'"
