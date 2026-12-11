@@ -875,7 +875,7 @@ def fetch_files(
         bucket_name, file_type, providers_filter, aliases_filter
     )
     # initialize the outputs
-    issue_bag, support_files = None, None
+    issue_bag, support_bag = None, None
 
     msg = "Fetching "
     if issue_files is not None:

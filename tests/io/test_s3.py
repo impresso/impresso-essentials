@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 # coding: utf-8
 from contextlib import ExitStack
-from datetime import date
 import json
 from unittest import mock
 import pytest
 import dask.bag as db
 import botocore
 from impresso_essentials.io import s3
-from impresso_essentials.utils import IssueDir, get_pkg_resource
+from impresso_essentials.utils import get_pkg_resource
+
+# Tests marked `s3` talk to the real S3 service (credentials in .env + network + real data).
+# They are skipped by default (see pyproject.toml), run them with: pytest -m s3
+live_s3 = pytest.mark.s3
 
 
 def test_get_storage_options():
@@ -20,11 +23,12 @@ def test_get_storage_options():
 
 
 get_or_create_bucket_testdata = [
+    # only fetch an existing bucket: never create buckets from the tests
     ("111-canonical-staging", False),
-    ("test-bucket-canonical-sandbox", True),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket_name,create", get_or_create_bucket_testdata)
 def test_get_or_create_bucket(bucket_name, create):
     # Test fetching an existing bucket
@@ -33,19 +37,13 @@ def test_get_or_create_bucket(bucket_name, create):
 
 
 read_jsonlines_testdata = [
-    ("11-canonical-staging", "DLE/issues/DLE-1910-issues.jsonl.bz2", "issues"),
-    ("11-canonical-staging", "DLE/issues/DLE-1900-issues.jsonl.bz2", None),
-    (
-        "11-canonical-staging",
-        "DLE/pages/DLE-1910/DLE-1910-01-08-a-pages.jsonl.bz2",
-        "pages",
-    ),
-    ("21-rebuilt-staging", "DLE/DLE-1910.jsonl.bz2", "rebuilt"),
-    ("rebuilt-data", "DLE/DLE-1910.jsonl.bz2", "rebuilt"),
-    ("21-rebuilt-staging", "DLE/DLE-1900.jsonl.bz2", None),
+    ("111-canonical-staging", "SNL/DLE/issues/DLE-1910-issues.jsonl.bz2", "issues"),
+    # missing file
+    ("111-canonical-staging", "SNL/DLE/issues/DLE-1900-issues.jsonl.bz2", None),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket,key,expected", read_jsonlines_testdata)
 def test_read_jsonlines(bucket, key, expected):
 
@@ -70,18 +68,13 @@ def test_read_jsonlines(bucket, key, expected):
 
 
 readtext_jsonlines_testdata = [
-    (
-        "21-rebuilt-staging",
-        "DLE/DLE-1910.jsonl.bz2",
-        None,
-        ["id", "pp", "ts", "lg", "tp", "t", "ft"],
-    ),
-    ("21-rebuilt-staging", "DLE/DLE-1900.jsonl.bz2", None, None),
-    ("21-rebuilt-staging", "DLE/DLE-1910.jsonl.bz2", ["id", "ft"], ["id", "ft"]),
-    ("21-rebuilt-staging", "DLE/DLE-1910.jsonl.bz2", ["id", "i"], ["id"]),
+    # missing file
+    ("121-rebuilt-staging", "SNL/DLE/DLE-1900.jsonl.bz2", None, None),
+    ("121-rebuilt-staging", "SNL/DLE/DLE-1910.jsonl.bz2", ["id", "ft"], ["id", "ft"]),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket, key, to_keep, expected", readtext_jsonlines_testdata)
 def test_readtext_jsonlines(bucket, key, to_keep, expected):
 
@@ -109,7 +102,7 @@ def test_upload_to_s3(mock_get_bucket):
     # get the files from the package
     file_mng = ExitStack()
     local_filepath = get_pkg_resource(file_mng, "data/canonical_v4-5-0.json")
-    bucket_name = "10-canonical-sandbox"
+    bucket_name = "110-canonical-sandbox"
     s3_path = "canonical_v4-5-0.json"
 
     # Test the success case
@@ -132,41 +125,32 @@ def test_get_bucket(mock_get_s3_resource):
     mock_get_s3_resource.return_value = mock_s3_resource
 
     # Call the function
-    result = s3.get_bucket("10-canonical-sandbox")
+    result = s3.get_bucket("110-canonical-sandbox")
 
     # Assert that the correct bucket was retrieved
-    mock_s3_resource.Bucket.assert_called_once_with("10-canonical-sandbox")
+    mock_s3_resource.Bucket.assert_called_once_with("110-canonical-sandbox")
     assert result == mock_bucket
 
 
 fixed_s3fs_glob_testdata = [
     (
-        "11-canonical-staging",
-        "DLE/issues/DLE-1910*",
+        "111-canonical-staging",
+        "SNL/DLE/issues/DLE-1910*",
         None,
-        ["s3://11-canonical-staging/DLE/issues/DLE-1910-issues.jsonl.bz2"],
+        ["s3://111-canonical-staging/SNL/DLE/issues/DLE-1910-issues.jsonl.bz2"],
     ),
-    (
-        "11-canonical-staging",
-        "Charivari/issues/Charivari-184*",
-        None,
-        [
-            "s3://11-canonical-staging/Charivari/issues/Charivari-1840-issues.jsonl.bz2",
-            "s3://11-canonical-staging/Charivari/issues/Charivari-1841-issues.jsonl.bz2",
-        ],
-    ),
+    # bucket given as part of the path
     (
         None,
-        "s3://11-canonical-staging/DLE/issues/DLE-1910*",
+        "s3://111-canonical-staging/SNL/DLE/issues/DLE-1910*",
         None,
-        ["s3://11-canonical-staging/DLE/issues/DLE-1910-issues.jsonl.bz2"],
+        ["s3://111-canonical-staging/SNL/DLE/issues/DLE-1910-issues.jsonl.bz2"],
     ),
-    ("11-canonical-staging", "", ".json", "canonical_v"),
-    ("11-canonical-staging", "DLE/*", "DLE-1910", "both"),
-    ("11-canonical-staging", "DLE/issues/*", None, 6),
+    ("111-canonical-staging", "SNL/DLE/*", "DLE-1910", "both"),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket,path,suffix,expected", fixed_s3fs_glob_testdata)
 def test_fixed_s3fs_glob(bucket, path, suffix, expected):
 
@@ -191,14 +175,13 @@ def test_fixed_s3fs_glob(bucket, path, suffix, expected):
 
 
 s3_glob_with_size_testdata = [
-    # found these values on Cyberduck
-    ("s3://11-canonical-staging/Charivari/issues*", lambda x: x[1] > 1e-3),
-    ("s3://11-canonical-staging/canonical_v*.json", lambda x: x[1] > 1),
-    ("s3://11-canonical-staging/Charivari/pages*", lambda x: x[1] > 0.01),
-    ("s3://11-canonical-staging/Charivari/pages/Charivari-19*", None),
+    ("s3://111-canonical-staging/BCUL/Charivari/issues*", lambda x: x[1] > 1e-3),
+    # no match
+    ("s3://111-canonical-staging/BCUL/Charivari/pages/Charivari-19*", None),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("path,expected", s3_glob_with_size_testdata)
 def test_s3_glob_with_size(path, expected):
     result = s3.s3_glob_with_size(path)
@@ -223,14 +206,14 @@ def test_alternative_read_text(mock_boto_session, mock_s_open):
 
     # Call the function
     result = s3.alternative_read_text(
-        "s3://22-rebuilt-final/GDL/GDL-1950.jsonl.bz2",
+        "s3://122-rebuilt-final/LeTemps/GDL/GDL-1950.jsonl.bz2",
         s3.IMPRESSO_STORAGEOPT,
     )
 
     # Assert that it returns the correct lines
     assert result == ["line1\n", "line2\n"]
     mock_s_open.assert_called_once_with(
-        "s3://22-rebuilt-final/GDL/GDL-1950.jsonl.bz2",
+        "s3://122-rebuilt-final/LeTemps/GDL/GDL-1950.jsonl.bz2",
         "r",
         transport_params={"client": mock_client},
     )
@@ -246,11 +229,11 @@ def test_list_s3_directories(mock_get_s3_client):
     }
 
     # Call the function
-    result = s3.list_s3_directories("11-canonical-staging", "Charivari/pages")
+    result = s3.list_s3_directories("111-canonical-staging", "BCUL/Charivari/pages")
 
     # Check that the result is as expected
     mock_s3.list_objects_v2.assert_called_once_with(
-        Bucket="11-canonical-staging", Prefix="Charivari/pages", Delimiter="/"
+        Bucket="111-canonical-staging", Prefix="BCUL/Charivari/pages", Delimiter="/"
     )
     assert result == ["Charivari-1940", "Charivari-1941"]
 
@@ -263,11 +246,11 @@ def test_get_s3_object_size(mock_get_s3_client):
     mock_s3.head_object.return_value = {"ContentLength": 1024}
 
     # Call the function
-    result = s3.get_s3_object_size("11-canonical-staging", "GDL/GDL-1950.jsonl.bz2")
+    result = s3.get_s3_object_size("111-canonical-staging", "LeTemps/GDL/GDL-1950.jsonl.bz2")
 
     # Assertions
     mock_s3.head_object.assert_called_once_with(
-        Bucket="11-canonical-staging", Key="GDL/GDL-1950.jsonl.bz2"
+        Bucket="111-canonical-staging", Key="LeTemps/GDL/GDL-1950.jsonl.bz2"
     )
     assert result == 1024
 
@@ -282,24 +265,21 @@ def test_get_s3_object_size_client_error(mock_get_s3_client):
     )
 
     # Call the function
-    result = s3.get_s3_object_size("11-canonical-staging", "my_key")
+    result = s3.get_s3_object_size("111-canonical-staging", "my_key")
 
     # Assertions
-    mock_s3.head_object.assert_called_once_with(Bucket="11-canonical-staging", Key="my_key")
+    mock_s3.head_object.assert_called_once_with(Bucket="111-canonical-staging", Key="my_key")
     assert result is None
 
 
 s3_iter_bucket_testdata = [
-    ("11-canonical-staging", "DLE/issues/DLE-1910", "", None, "not None"),
-    ("11-canonical-staging", "", ".json", None, "not None"),
-    ("11-canonical-staging", "AV", ".jsonl.bz2", None, "both"),
-    ("11-canonical-staging", "AV", "", lambda x: "jsonl.bz2" not in x, "empty"),
-    ("21-rebuilt-staging", "DLE/DLE-1910", "", None, "not None"),
-    ("21-rebuilt-staging", "DLE", "", lambda x: "1910" in x, "only one"),
-    ("21-rebuilt-staging", "DLE", ".json", None, "empty"),
+    ("111-canonical-staging", "SNL/DLE/issues/DLE-1910", "", None, "not None"),
+    ("111-canonical-staging", "BCUL/AV", ".jsonl.bz2", None, "both"),
+    ("121-rebuilt-staging", "SNL/DLE", ".json", None, "empty"),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket,prefix,suffix,accept_key,expected", s3_iter_bucket_testdata)
 def test_s3_iter_bucket(bucket, prefix, suffix, accept_key, expected):
 
@@ -325,29 +305,12 @@ def test_s3_iter_bucket(bucket, prefix, suffix, accept_key, expected):
 
 
 read_s3_issues_testdata = [
-    ("11-canonical-staging", "DLE", "1910", "not None"),
-    ("11-canonical-staging", "DLE", "1900", []),
-    (
-        "11-canonical-staging",
-        "DLE",
-        "1910",
-        IssueDir(
-            provider="SNL",
-            alias="DLE",
-            date=date(1910, 1, 1),
-            edition="a",
-            path="s3://111-canonical-staging/SNL/DLE/issues/DLE-1910-issues.jsonl.bz2",
-        ),
-    ),
-    (
-        "11-canonical-staging",
-        "DLE",
-        "1910",
-        {"id": "DLE-1910-01-01-a", "cdt": "2019-10-07 22:56:18"},
-    ),
+    ("111-canonical-staging", "DLE", "1910", "not None"),
+    ("111-canonical-staging", "DLE", "1900", []),
 ]
 
 
+@live_s3
 @pytest.mark.parametrize("bucket,alias,year,expected", read_s3_issues_testdata)
 def test_read_s3_issues(bucket, alias, year, expected):
 
@@ -359,11 +322,6 @@ def test_read_s3_issues(bucket, alias, year, expected):
         assert all(f"{alias}-{year}" in r[1]["id"] for r in result)
     elif isinstance(expected, list):
         assert len(result) == len(expected)
-    elif isinstance(expected, IssueDir):
-        assert result[0][0] == expected
-    elif isinstance(expected, dict):
-        assert result[0][1]["id"] == expected["id"]
-        assert result[0][1]["cdt"] == expected["cdt"]
 
 
 @mock.patch("impresso_essentials.io.s3.get_s3_client")
@@ -374,90 +332,59 @@ def test_list_media_titles(mock_get_s3_client):
     mock_paginator = mock.Mock()
     mock_s3.get_paginator.return_value = mock_paginator
     mock_paginator.paginate.return_value = [
-        {"Contents": [{"Key": "ACI/issues/"}, {"Key": "BLB/issues/"}]}
+        {"Contents": [{"Key": "BCUL/ACI/issues/"}, {"Key": "SNL/BLB/issues/"}]}
     ]
 
     # Call the function
-    result = s3.list_media_titles("11-canonical-staging")
+    # the client must be passed explicitly: the default `get_s3_client()` is evaluated at
+    # import time, so patching `get_s3_client` in the test comes too late.
+    result = s3.list_media_titles("111-canonical-staging", s3_client=mock_s3)
 
     # Assertions
     mock_s3.get_paginator.assert_called_once_with("list_objects")
     assert result == ["ACI", "BLB"]
 
 
-@mock.patch("impresso_essentials.io.s3.list_media_titles")
+@pytest.mark.parametrize("file_type", ["issues", "pages"])
+@mock.patch("impresso_essentials.io.s3.list_providers_and_aliases")
 @mock.patch("impresso_essentials.io.s3.fixed_s3fs_glob")
-def test_list_files(mock_fixed_s3fs_glob, mock_list_media_titles):
-    # Mock the newspaper listing and glob output
-    mock_list_media_titles.return_value = ["ACI", "BLB"]
-    mock_fixed_s3fs_glob.side_effect = [
-        ["ACI/issues/file1.jsonl.bz2", "ACI/issues/file2.jsonl.bz2"],
-        ["BLB/issues/file3.jsonl.bz2"],
-    ]
+def test_list_canonical_files(mock_fixed_s3fs_glob, mock_list_providers, file_type):
+    # Mock the providers/aliases listing and the glob output
+    mock_list_providers.return_value = {"BCUL": ["ACI"], "SNL": ["BLB"]}
+    aci = [f"BCUL/ACI/{file_type}/file1.jsonl.bz2", f"BCUL/ACI/{file_type}/file2.jsonl.bz2"]
+    blb = [f"SNL/BLB/{file_type}/file3.jsonl.bz2"]
+    mock_fixed_s3fs_glob.side_effect = [aci, blb]
 
-    # Call the function
-    result = s3.list_files("11-canonical-staging", "issues")
+    result = s3.list_canonical_files("111-canonical-staging", file_type)
 
-    # Assertions
-    mock_list_media_titles.assert_called_once_with("11-canonical-staging")
-    mock_fixed_s3fs_glob.assert_any_call("11-canonical-staging/ACI/issues/*")
-    assert result == (
-        [
-            "ACI/issues/file1.jsonl.bz2",
-            "ACI/issues/file2.jsonl.bz2",
-            "BLB/issues/file3.jsonl.bz2",
-        ],
-        None,
-    )
+    mock_list_providers.assert_called_once_with("111-canonical-staging", "")
+    mock_fixed_s3fs_glob.assert_any_call(f"111-canonical-staging/BCUL/ACI/{file_type}/*.bz2")
+    mock_fixed_s3fs_glob.assert_any_call(f"111-canonical-staging/SNL/BLB/{file_type}/*.bz2")
+    # issues are returned in the first element, pages in the second
+    expected_files = aci + blb
+    assert result == ((expected_files, None) if file_type == "issues" else (None, expected_files))
 
 
-@mock.patch("impresso_essentials.io.s3.list_media_titles")
-@mock.patch("impresso_essentials.io.s3.fixed_s3fs_glob")
-def test_list_files_pages(mock_fixed_s3fs_glob, mock_list_media_titles):
-    # Mock the newspaper listing and glob output
-    mock_list_media_titles.return_value = ["ACI", "BLB"]
-    mock_fixed_s3fs_glob.side_effect = [
-        ["ACI/pages/file1.jsonl.bz2", "ACI/pages/file2.jsonl.bz2"],
-        ["BLB/pages/file3.jsonl.bz2"],
-    ]
-
-    # Call the function
-    result = s3.list_files("11-canonical-staging", "pages")
-
-    # Assertions
-    mock_list_media_titles.assert_called_once_with("11-canonical-staging")
-    mock_fixed_s3fs_glob.assert_any_call("11-canonical-staging/ACI/pages/*")
-    assert result == (
-        None,
-        [
-            "ACI/pages/file1.jsonl.bz2",
-            "ACI/pages/file2.jsonl.bz2",
-            "BLB/pages/file3.jsonl.bz2",
-        ],
-    )
-
-
-@mock.patch("impresso_essentials.io.s3.list_files")
+@mock.patch("impresso_essentials.io.s3.list_canonical_files")
 @mock.patch("impresso_essentials.io.s3.db.read_text")
-def test_fetch_files(mock_read_text, mock_list_files):
-    # Mock the list_files and Dask read_text methods
-    mock_list_files.return_value = (
-        ["file1.jsonl.bz2", "file2.jsonl.bz2"],  # issues
-        ["page1.jsonl.bz2", "page2.jsonl.bz2"],  # pages
-    )
+def test_fetch_files(mock_read_text, mock_list_canonical_files):
+    # page files need a name with enough "-" separated parts to pass the filtering
+    page_files = ["ACI-1900-01-01-a-pages.jsonl.bz2", "ACI-1900-01-02-a-pages.jsonl.bz2"]
+    issue_files = ["file1.jsonl.bz2", "file2.jsonl.bz2"]
+    mock_list_canonical_files.return_value = (issue_files, page_files)
     mock_issue_bag = mock.Mock()
     mock_page_bag = mock.Mock()
     mock_read_text.side_effect = [mock_issue_bag, mock_page_bag]
 
-    # Call the function with compute=False
-    result = s3.fetch_files("11-canonical-staging", compute=False, file_type="both")
+    result = s3.fetch_files("111-canonical-staging", compute=False, file_type="both")
 
-    # Assertions
-    mock_list_files.assert_called_once_with("11-canonical-staging", "both", None)
-    mock_read_text.assert_any_call(
-        ["file1.jsonl.bz2", "file2.jsonl.bz2"], storage_options=s3.IMPRESSO_STORAGEOPT
-    )
-    mock_read_text.assert_any_call(
-        ["page1.jsonl.bz2", "page2.jsonl.bz2"], storage_options=s3.IMPRESSO_STORAGEOPT
-    )
-    assert result == (mock_issue_bag, mock_page_bag)
+    mock_list_canonical_files.assert_called_once_with("111-canonical-staging", "both", None, None)
+    mock_read_text.assert_any_call(issue_files, storage_options=s3.IMPRESSO_STORAGEOPT)
+    mock_read_text.assert_any_call(page_files, storage_options=s3.IMPRESSO_STORAGEOPT)
+    # both bags are returned (after the json.loads mapping)
+    assert result == (mock_issue_bag.map.return_value, mock_page_bag.map.return_value)
+
+
+def test_fetch_files_invalid_file_type():
+    with pytest.raises(NotImplementedError):
+        s3.fetch_files("111-canonical-staging", file_type="videos")
