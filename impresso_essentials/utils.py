@@ -1127,6 +1127,7 @@ PARTNER_TO_MEDIA = {
         "rhenanie",
         "reforme",
         "regiondecharleroi",
+        "soir",
         "telegraphe",
         "vaderland",
         "vaderlandhet",
