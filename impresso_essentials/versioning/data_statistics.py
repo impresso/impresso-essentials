@@ -5,7 +5,6 @@ the data preprocessing and augmentation of the Impresso project, and used to
 progressively count the number of elements modified or added by the processing.
 """
 
-import sys
 import logging
 from abc import ABC, abstractmethod
 from typing import Any, Union, Optional
@@ -20,10 +19,7 @@ from impresso_essentials.utils import (
     validate_source,
 )
 
-if sys.version < "3.11":
-    from typing_extensions import Self
-else:
-    from typing import Self
+from typing import Self
 
 logger = logging.getLogger(__name__)
 

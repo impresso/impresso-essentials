@@ -13,7 +13,7 @@ from datetime import timedelta, date
 import signal
 from contextlib import ExitStack, contextmanager
 import jsonschema
-import importlib_resources
+from importlib import resources as importlib_resources
 import numpy as np
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
@@ -21,13 +21,8 @@ from referencing.jsonschema import DRAFT202012
 from dask.bag.core import Bag
 from dask.diagnostics import ProgressBar
 
-if sys.version < "3.11":
-    # python 3.10
-    from typing_extensions import Self
-    from strenum import StrEnum
-else:
-    from typing import Self
-    from enum import StrEnum
+from typing import Self
+from enum import StrEnum
 
 logger = logging.getLogger(__name__)
 

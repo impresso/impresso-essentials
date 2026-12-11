@@ -26,6 +26,13 @@ pip install --upgrade impresso-essentials
 
 Python 3.11 to 3.13 are supported.
 
+For development, install the test extra and run the tests (the tests that use the real S3 service are skipped by default, run them with `pytest -m s3`):
+
+```bash
+pip install -e ".[test]"
+pytest
+```
+
 **NLTK data:** the stopword functions in `text_utils` (e.g. `is_stopword_or_all_stopwords`) need the NLTK `stopwords` and `punkt_tab` data, which are not installed with `pip`. Download it once per environment:
 
 ```bash

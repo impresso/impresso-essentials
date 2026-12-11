@@ -27,6 +27,10 @@ classifiers = [
 
 dynamic = ["version","dependencies"]
 
+[project.optional-dependencies]
+test = ["pytest>=9.0.3"]
+docs = ["sphinx-rtd-theme>=2.0.0"]
+
 [project.urls]
 Homepage = "https://github.com/impresso/impresso-essentials"
 Documentaton = "https://impresso-essentials.readthedocs.io/en/latest/" 
