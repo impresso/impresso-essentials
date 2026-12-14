@@ -1432,7 +1432,7 @@ def _get_schema_registry(package: str) -> Registry:
 
 def validate_against_schema(
     json_to_validate: dict[str, Any],
-    path_to_schema: str = "schemas/json/versioning/manifest.schema.json",
+    path_to_schema: str = "schemas/json/impresso-2/data-preparation/versioning/manifest.v1.schema.json",
     package: str = "impresso_essentials",
 ) -> None:
     """Validate a dict corresponding to a JSON against a provided JSON schema.
