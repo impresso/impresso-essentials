@@ -62,10 +62,15 @@ IMPRESSO_STORAGEOPT = get_storage_options()
 
 # boto3>=1.36 adds a streaming CRC32 trailer (no Content-Length) to every upload by
 # default; the Switch S3 endpoint rejects it with `MissingContentLength`.
-S3_COMPAT_CONFIG = Config(
-    request_checksum_calculation="when_required",
-    response_checksum_validation="when_required",
-)
+# Older botocore (<1.36) has neither the behaviour nor the options, so fall back to a
+# plain Config there.
+try:
+    S3_COMPAT_CONFIG = Config(
+        request_checksum_calculation="when_required",
+        response_checksum_validation="when_required",
+    )
+except TypeError:
+    S3_COMPAT_CONFIG = Config()
 
 
 def get_s3_client(
